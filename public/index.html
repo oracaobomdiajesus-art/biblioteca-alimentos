@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biblioteca de Alimentos</title>
+<link rel="stylesheet" href="/estilo.css">
+</head>
+<body>
+<main class="cartao">
+  <h1>🥬 Biblioteca de Alimentos</h1>
+  <p class="sub">Painel de atalhos. Cada alimento tem uma ficha no Notion com propriedades, plantio, cozinha e significado espiritual. Os arquivos ficam no Google Drive.</p>
+
+  <h2>No Notion</h2>
+  <ul class="links">
+    <li><a href="https://app.notion.com/p/431c3f94085f818cbd85c0f08aeb4292" target="_blank" rel="noopener">📖 Página principal<small>Como a biblioteca está organizada: fato, tradição e fé</small></a></li>
+    <li><a href="https://app.notion.com/p/42fc3f94085f81fa833fd2035dda273b" target="_blank" rel="noopener">🗃️ Todos os alimentos<small>A base completa, com todas as fichas</small></a></li>
+    <li><a href="https://app.notion.com/p/42fc3f94085f81fa833fd2035dda273b?v=431c3f94085f812192d5000c77ea88c8" target="_blank" rel="noopener">🌱 Na horta<small>O que já está plantado em casa</small></a></li>
+    <li><a href="https://app.notion.com/p/42fc3f94085f81fa833fd2035dda273b?v=431c3f94085f81f1a96f000c166c58fa" target="_blank" rel="noopener">🪴 Fila de plantio<small>O que vai ser plantado e como</small></a></li>
+    <li><a href="https://app.notion.com/p/42fc3f94085f81fa833fd2035dda273b?v=431c3f94085f81a4b90d000c1910ae86" target="_blank" rel="noopener">📅 Calendário de plantio<small>Alimentos agrupados pelo mês de plantar</small></a></li>
+    <li><a href="https://app.notion.com/p/42fc3f94085f81fa833fd2035dda273b?v=431c3f94085f81a39aba000c248c4805" target="_blank" rel="noopener">🥗 Por nutriente<small>Ferro, cálcio, vitaminas, fibras…</small></a></li>
+  </ul>
+
+  <h2>No Google Drive</h2>
+  <ul class="links">
+    <li><a href="https://drive.google.com/drive/folders/13SM0rTA9W-YZvuuOJgXbm-AQWgDMbxdb" target="_blank" rel="noopener">📁 Pasta Biblioteca de Alimentos</a></li>
+    <li><a href="https://docs.google.com/document/d/1gc6u95Qu8jT40VYZEQMApmllFQ6Sdx7HlGeI0E0upGU/edit" target="_blank" rel="noopener">📄 Alimentos e plantas<small>Versão anterior, em documento</small></a></li>
+  </ul>
+
+  <h2>Síntese das fichas</h2>
+  <input class="busca" id="busca" type="search" placeholder="Buscar por nome, família, luz ou nutriente (ex.: ferro)">
+  <div class="grade" id="grade"></div>
+  <p class="vazio" id="vazio" hidden>Nada encontrado.</p>
+
+  <h2>Projetos ligados</h2>
+  <ul class="links">
+    <li><a href="https://app.notion.com/p/42fc3f94085f81cebd7dc6dd99a47f6e" target="_blank" rel="noopener">🌿 Diretório Medicina Natural<small>Projeto independente que consulta estas fichas</small></a></li>
+  </ul>
+
+  <p class="nota">A síntese é um resumo. A informação completa e atualizada está na ficha do Notion. Para abrir os links, a pessoa precisa ter acesso no Notion e no Drive.</p>
+</main>
+<script src="/alimentos.js"></script>
+<script>
+const NP = "https://app.notion.com/p/";
+const grade = document.getElementById("grade");
+const vazio = document.getElementById("vazio");
+const sem = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+function mostrar(q) {
+  const t = sem(q.trim());
+  grade.innerHTML = "";
+  let n = 0;
+  for (const [id, nome, fam, luz, onde, tempo, nut] of ALIMENTOS) {
+    if (t && !sem([nome, fam, luz, onde, nut].join(" ")).includes(t)) continue;
+    const a = document.createElement("a");
+    a.className = "alim"; a.href = NP + id; a.target = "_blank"; a.rel = "noopener";
+    const linhas = [["b", nome], ["span", fam && "<i>" + fam + "</i>"], ["span", [luz, onde].filter(Boolean).join(" · ")],
+                    ["span", tempo && "Colheita: " + tempo], ["span class=nut", nut]];
+    a.innerHTML = linhas.filter(l => l[1]).map(([tag, txt]) => "<" + tag + ">" + txt + "</" + tag.split(" ")[0] + ">").join("");
+    grade.appendChild(a); n++;
+  }
+  vazio.hidden = n > 0;
+}
+document.getElementById("busca").addEventListener("input", e => mostrar(e.target.value));
+mostrar("");
+</script>
+</body>
+</html>
